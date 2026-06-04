@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>VPN Control Center</title>
+<style>
+/* ============================================================
+ *  VPN Control Center — Linear/Vercel-inspired professional UI
+ *  Refined palette · glassmorphism · subtle background depth
+ * ============================================================ */
+:root{
+  /* surfaces */
+  --bg:            #05060a;
+  --bg-soft:       rgba(13,16,26,.72);
+  --bg-elev:       rgba(20,25,40,.55);
+  --bg-elev-2:     rgba(28,34,52,.75);
+  --glass-border:  rgba(255,255,255,.06);
+  --glass-border-h:rgba(255,255,255,.12);
+  --hairline:      rgba(255,255,255,.04);
+
+  /* text */
+  --text:         #f5f7fb;
+  --text-dim:     #a8b3cc;
+  --text-mute:    #6c7790;
+  --text-faint:   #424b63;
+
+  /* accents */
+  --primary:        #6366f1;      /* indigo */
+  --primary-bright: #818cf8;
+  --accent:         #06b6d4;      /* cyan */
+  --accent-bright:  #22d3ee;
+  --violet:         #a78bfa;
+  --pink:           #f472b6;
+
+  /* status — sophisticated, restrained */
+  --ok:            #10b981;
+  --ok-bright:     #34d399;
+  --ok-glow:       rgba(16,185,129,.45);
+  --warn:          #f59e0b;
+  --warn-bright:   #fbbf24;
+  --warn-glow:     rgba(245,158,11,.45);
+  --bad:           #f43f5e;
+  --bad-bright:    #fb7185;
+  --bad-glow:      rgba(244,63,94,.45);
+
+  /* Flat horizontal gutter — fills the whole viewport like the
+     old dashboard. On wide monitors the four cards / table expand
+     to use all the space; on laptops they stay contained because
+     the table's min-width is set to a laptop-safe value. */
+  --gutter:   24px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Inter','SF Pro Display','Segoe UI',system-ui,-apple-system,sans-serif;
+  font-size:14px;line-height:1.5;min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  text-rendering:optimizeLegibility;
+  letter-spacing:-.01em;
+}
+
+/* decorative atmosphere — soft gradient orbs + faint grid */
+body::before,body::after{
+  content:'';position:fixed;pointer-events:none;z-index:-1;
+  filter:blur(120px);opacity:.55;border-radius:50%;
+}
+body::before{
+  top:-220px;left:-160px;width:560px;height:560px;
+  background:radial-gradient(circle,#4338ca 0%,transparent 70%);
+}
+body::after{
+  bottom:-260px;right:-200px;width:680px;height:680px;
+  background:radial-gradient(circle,#06b6d4 0%,transparent 70%);
+}
+.grid-bg{
+  position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.5;
+  background-image:
+    linear-gradient(rgba(255,255,255,.012) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.012) 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at center,black 30%,transparent 75%);
+  -webkit-mask-image:radial-gradient(ellipse at center,black 30%,transparent 75%);
+}
+
+/* ── top bar ── glassy with subtle border ── */
+.top{
+  background:rgba(8,10,18,.65);
+  backdrop-filter:blur(20px) saturate(160%);
+  -webkit-backdrop-filter:blur(20px) saturate(160%);
+  border-bottom:1px solid var(--glass-border);
+  padding:0 var(--gutter);height:68px;display:flex;align-items:center;
+  justify-content:space-between;gap:14px;position:sticky;top:0;z-index:50;
+}
+.brand{display:flex;align-items:center;gap:14px;font-size:17px;
+  font-weight:600;color:var(--text);letter-spacing:-.015em;white-space:nowrap}
+.brand-icon{width:42px;height:42px;
+  /* Industrial slate panel — no rainbow gradient, no decorative
+     shimmer. Reads as "network appliance" not "marketing badge". */
+  background:linear-gradient(180deg,#1a2538 0%,#0e1626 100%);
+  border:1px solid rgba(34,211,238,.35);
+  border-radius:8px;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;position:relative;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.06) inset,        /* top hairline */
+    0 -1px 0 rgba(0,0,0,.4) inset,              /* bottom inset */
+    0 0 0 1px rgba(0,0,0,.5),                   /* hard outer ring */
+    0 4px 14px rgba(0,0,0,.35),                 /* drop shadow */
+    0 0 18px rgba(34,211,238,.18);              /* faint cyan glow */
+}
+.brand-icon::after{content:'';position:absolute;left:6px;top:6px;
+  width:4px;height:4px;border-radius:50%;
+  background:#22d3ee;box-shadow:0 0 6px rgba(34,211,238,.9);
+  animation:led-pulse 1.8s ease-in-out infinite}
+.brand-icon svg{position:relative;z-index:1}
+@keyframes led-pulse{
+  0%,100%{opacity:.6;box-shadow:0 0 4px rgba(34,211,238,.6)}
+  50%   {opacity:1;  box-shadow:0 0 10px rgba(34,211,238,1)}
+}
+.brand-sub{font-size:11px;color:var(--text-mute);font-weight:500;
+  letter-spacing:.5px;text-transform:uppercase;margin-top:2px;opacity:.85}
+.top-right{display:flex;align-items:center;gap:16px;font-size:12px;
+  color:var(--text-mute)}
+.upd-lbl{font-variant-numeric:tabular-nums;color:var(--text-dim);
+  font-weight:500}
+.ring-btn{position:relative;width:40px;height:40px;cursor:pointer;
+  background:none;border:none;flex-shrink:0;display:flex;
+  align-items:center;justify-content:center;border-radius:10px;
+  transition:background .15s}
+.ring-btn:hover{background:rgba(255,255,255,.04)}
+.ring-btn svg{transform:rotate(-90deg)}
+.ring-n{position:absolute;inset:0;display:flex;align-items:center;
+  justify-content:center;font-size:11px;color:var(--text-dim);
+  font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:-.5px}
+.rbtn{
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  border:1px solid var(--glass-border);
+  color:var(--text);padding:9px 18px;border-radius:9px;cursor:pointer;
+  font-size:12.5px;font-weight:600;white-space:nowrap;
+  transition:all .15s;font-family:inherit;letter-spacing:-.01em;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+}
+.rbtn:hover{
+  background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.04));
+  border-color:var(--glass-border-h);
+  transform:translateY(-1px);
+}
+
+/* ── stat cards ── glassmorphism with gradient accent ── */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:16px;padding:28px var(--gutter) 20px}
+.card{
+  background:linear-gradient(180deg,rgba(255,255,255,.04) 0%,rgba(255,255,255,.01) 100%),
+             rgba(13,16,28,.6);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--glass-border);
+  border-radius:14px;padding:22px 24px;position:relative;overflow:hidden;
+  transition:all .2s ease;
+  box-shadow:0 1px 0 rgba(255,255,255,.04) inset,
+             0 20px 40px -20px rgba(0,0,0,.4);
+}
+.card:hover{
+  border-color:var(--glass-border-h);
+  transform:translateY(-2px);
+  box-shadow:0 1px 0 rgba(255,255,255,.06) inset,
+             0 24px 48px -16px rgba(0,0,0,.5);
+}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;opacity:.9}
+.c1::before{background:linear-gradient(90deg,transparent,var(--ok-bright),transparent)}
+.c2::before{background:linear-gradient(90deg,transparent,var(--warn-bright),transparent)}
+.c3::before{background:linear-gradient(90deg,transparent,var(--primary-bright),transparent)}
+.c4::before{background:linear-gradient(90deg,transparent,var(--bad-bright),transparent)}
+.card::after{content:'';position:absolute;top:0;right:-30%;width:80%;height:100%;
+  pointer-events:none;opacity:.06;filter:blur(40px);border-radius:50%}
+.c1::after{background:var(--ok)}
+.c2::after{background:var(--warn)}
+.c3::after{background:var(--primary)}
+.c4::after{background:var(--bad)}
+.card-label{font-size:11px;color:var(--text-mute);text-transform:uppercase;
+  letter-spacing:1.2px;margin-bottom:12px;font-weight:600;display:flex;
+  align-items:center;gap:8px}
+.card-label::before{content:'';width:6px;height:6px;border-radius:50%;
+  display:inline-block;flex-shrink:0}
+.c1 .card-label::before{background:var(--ok-bright);box-shadow:0 0 8px var(--ok-glow)}
+.c2 .card-label::before{background:var(--warn-bright);box-shadow:0 0 8px var(--warn-glow)}
+.c3 .card-label::before{background:var(--primary-bright);box-shadow:0 0 8px rgba(99,102,241,.5)}
+.c4 .card-label::before{background:var(--bad-bright);box-shadow:0 0 8px var(--bad-glow)}
+.card-val{font-size:44px;font-weight:700;line-height:1;
+  font-variant-numeric:tabular-nums;letter-spacing:-1.5px;
+  background-clip:text;-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent}
+.c1 .card-val{background-image:linear-gradient(135deg,var(--ok-bright),var(--ok))}
+.c2 .card-val{background-image:linear-gradient(135deg,var(--warn-bright),var(--warn))}
+.c3 .card-val{background-image:linear-gradient(135deg,var(--primary-bright),var(--violet))}
+.c4 .card-val{background-image:linear-gradient(135deg,var(--bad-bright),var(--bad))}
+.card-sub{font-size:12px;color:var(--text-mute);margin-top:10px;
+  letter-spacing:0;font-weight:400}
+
+/* ── ghost alert ── */
+.ghost-bar{
+  background:linear-gradient(90deg,rgba(245,158,11,.12),rgba(245,158,11,.02));
+  border:1px solid rgba(245,158,11,.25);
+  border-left:3px solid var(--warn);
+  border-radius:12px;padding:14px 20px;margin:0 var(--gutter) 14px;font-size:13px;
+  color:var(--warn-bright);display:none;align-items:center;gap:12px;
+  flex-wrap:wrap;backdrop-filter:blur(8px);
+}
+.ghost-bar.show{display:flex}
+.ghost-bar strong{font-size:16px;font-weight:700;color:var(--warn-bright)}
+
+/* ── toolbar ── */
+.toolbar{padding:16px var(--gutter);display:flex;align-items:center;gap:14px;
+  border-bottom:1px solid var(--glass-border);
+  background:rgba(8,10,18,.5);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  flex-wrap:wrap;position:sticky;top:68px;z-index:40}
+.sw{position:relative;flex:1;min-width:220px;max-width:440px}
+.sw input{width:100%;
+  background:rgba(255,255,255,.03);
+  border:1px solid var(--glass-border);
+  border-radius:10px;color:var(--text);padding:10px 14px 10px 38px;
+  font-size:13px;outline:none;font-family:inherit;
+  transition:all .15s;letter-spacing:-.01em}
+.sw input:focus{border-color:var(--primary);
+  background:rgba(255,255,255,.05);
+  box-shadow:0 0 0 3px rgba(99,102,241,.12)}
+.sw input::placeholder{color:var(--text-faint)}
+.si{position:absolute;left:13px;top:50%;transform:translateY(-50%);
+  color:var(--text-mute);font-size:15px;pointer-events:none}
+.frow{display:flex;gap:6px;flex-wrap:wrap;
+  background:rgba(255,255,255,.025);border-radius:24px;padding:3px;
+  border:1px solid var(--glass-border)}
+.fb{background:transparent;border:none;color:var(--text-dim);
+  padding:7px 16px;border-radius:20px;cursor:pointer;font-size:12px;
+  font-weight:600;font-family:inherit;transition:all .15s;letter-spacing:-.01em}
+.fb:hover{color:var(--text)}
+.fb.on{color:var(--text);
+  background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));
+  box-shadow:0 1px 0 rgba(255,255,255,.05) inset,
+             0 2px 4px rgba(0,0,0,.2)}
+.smeta{font-size:12px;color:var(--text-mute);margin-left:auto;
+  font-variant-numeric:tabular-nums;font-weight:500}
+
+/* ── table ── */
+.tw{padding:0 var(--gutter) 32px;overflow-x:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;min-width:1080px;
+  background:linear-gradient(180deg,rgba(255,255,255,.025) 0%,rgba(255,255,255,.005) 100%),
+             rgba(13,16,28,.5);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--glass-border);border-radius:14px;overflow:hidden;
+  box-shadow:0 20px 50px -20px rgba(0,0,0,.5);
+  table-layout:auto}
+thead{background:rgba(255,255,255,.025)}
+th{padding:13px 14px;text-align:left;font-size:10.5px;font-weight:700;
+  color:var(--text-mute);letter-spacing:1px;text-transform:uppercase;
+  border-bottom:1px solid var(--glass-border);white-space:nowrap;
+  background:transparent}
+tbody tr{transition:background .12s}
+tbody tr:hover td{background:rgba(255,255,255,.025)}
+td{padding:13px 14px;border-bottom:1px solid var(--hairline);
+  font-size:13px;vertical-align:middle;letter-spacing:-.005em}
+tbody tr:last-child td{border-bottom:none}
+tr.hidden{display:none}
+
+/* User + hostname stacked into one cell — saves a whole column */
+.user-stack{display:flex;flex-direction:column;gap:3px;min-width:0;max-width:200px}
+.user-name{font-weight:600;color:var(--text);font-size:13.5px;
+  letter-spacing:-.015em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user-host{color:var(--text-mute);font-size:11px;font-weight:400;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Traffic cell combines RX (down) + TX (up) — saves a column */
+.traffic-stack{display:flex;flex-direction:column;gap:3px;min-width:90px}
+.traffic-rx{color:var(--ok-bright);font-size:12px;font-weight:500;
+  font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:5px}
+.traffic-tx{color:var(--warn-bright);font-size:12px;font-weight:500;
+  font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:5px}
+.traffic-rx::before{content:'↓';font-size:10px;opacity:.7}
+.traffic-tx::before{content:'↑';font-size:10px;opacity:.7}
+
+/* Sticky Action column — DISCONNECT stays visible during horizontal scroll */
+th:last-child,td:last-child{
+  position:sticky;right:0;z-index:3;
+  background:linear-gradient(90deg,transparent,rgba(13,16,28,.92) 18%);
+  box-shadow:-12px 0 16px -10px rgba(0,0,0,.5)}
+thead th:last-child{background:linear-gradient(90deg,transparent,rgba(13,16,28,.95) 18%)}
+tbody tr:hover td:last-child{background:linear-gradient(90deg,transparent,rgba(28,34,52,.95) 18%)}
+.emp{text-align:center;padding:60px 20px;color:var(--text-mute);font-size:14px;
+  line-height:1.8}
+.emp code{display:inline-block;margin-top:10px;background:rgba(255,255,255,.04);
+  padding:10px 16px;border-radius:8px;color:var(--primary-bright);font-size:12px;
+  border:1px solid var(--glass-border)}
+
+/* ── status dots ── */
+.dot-on,.dot-ghost,.dot-off{width:10px;height:10px;border-radius:50%;
+  display:inline-block;flex-shrink:0;position:relative}
+.dot-on{background:var(--ok-bright);
+  box-shadow:0 0 0 3px rgba(16,185,129,.15),
+             0 0 14px var(--ok-glow);
+  animation:glow 2.2s ease-in-out infinite}
+.dot-ghost{background:var(--warn-bright);
+  box-shadow:0 0 0 3px rgba(245,158,11,.15),
+             0 0 12px var(--warn-glow);
+  animation:glow2 1.4s ease-in-out infinite}
+.dot-off{background:var(--text-faint);opacity:.5}
+
+/* ── status badges ── */
+.bon,.bghost,.boff{font-size:10.5px;padding:5px 11px;border-radius:6px;
+  white-space:nowrap;font-weight:700;letter-spacing:.6px;text-transform:uppercase;
+  display:inline-flex;align-items:center;gap:6px;font-family:inherit}
+.bon{background:linear-gradient(180deg,rgba(16,185,129,.15),rgba(16,185,129,.08));
+  color:var(--ok-bright);border:1px solid rgba(16,185,129,.25);
+  box-shadow:0 0 12px rgba(16,185,129,.15)}
+.bghost{background:linear-gradient(180deg,rgba(245,158,11,.15),rgba(245,158,11,.08));
+  color:var(--warn-bright);border:1px solid rgba(245,158,11,.25);
+  box-shadow:0 0 12px rgba(245,158,11,.15)}
+.boff{background:rgba(255,255,255,.03);color:var(--text-mute);
+  border:1px solid var(--glass-border)}
+
+/* ── speed/rate bars ── */
+.sb{width:80px;height:5px;background:rgba(255,255,255,.05);border-radius:3px;
+  overflow:hidden;display:inline-block;vertical-align:middle;margin-left:8px}
+.sf{height:100%;border-radius:3px;transition:width .6s ease-out;
+  box-shadow:0 0 8px currentColor}
+
+/* ── cell text ── */
+.ip-cell{font-family:'JetBrains Mono','SF Mono','Monaco','Menlo','Consolas',monospace;
+  color:var(--accent-bright);font-size:12px;font-weight:500;letter-spacing:0}
+.dl-stale{font-size:10px;color:var(--text-faint);margin-top:4px;letter-spacing:0;
+  font-weight:400}
+.since-on{color:var(--ok-bright);font-weight:500;font-size:12px;
+  font-variant-numeric:tabular-nums}
+.since-off{color:var(--text-dim);font-weight:500;font-size:12px;
+  font-variant-numeric:tabular-nums}
+.since-ghost{color:var(--warn-bright);font-weight:500;font-size:12px;
+  font-variant-numeric:tabular-nums}
+
+/* ── action buttons ── */
+.disc-btn{padding:6px 14px;border-radius:7px;cursor:pointer;font-size:10.5px;
+  font-weight:700;letter-spacing:.6px;text-transform:uppercase;
+  background:linear-gradient(180deg,rgba(244,63,94,.15),rgba(244,63,94,.08));
+  border:1px solid rgba(244,63,94,.28);
+  color:var(--bad-bright);transition:all .15s;white-space:nowrap;
+  font-family:inherit}
+.disc-btn:hover{
+  background:linear-gradient(180deg,rgba(244,63,94,.25),rgba(244,63,94,.15));
+  border-color:rgba(244,63,94,.5);
+  box-shadow:0 0 0 3px rgba(244,63,94,.08),0 4px 12px rgba(244,63,94,.15);
+  transform:translateY(-1px)}
+.disc-btn:disabled{opacity:.35;cursor:not-allowed}
+.speed-btn{padding:3px 9px;border-radius:6px;cursor:pointer;font-size:10px;
+  background:linear-gradient(180deg,rgba(99,102,241,.15),rgba(99,102,241,.08));
+  border:1px solid rgba(99,102,241,.28);
+  color:var(--primary-bright);margin-left:6px;vertical-align:middle;
+  font-family:inherit;font-weight:600;transition:all .15s;
+  letter-spacing:.3px;text-transform:uppercase}
+.speed-btn:hover{background:linear-gradient(180deg,rgba(99,102,241,.25),rgba(99,102,241,.15));
+  border-color:rgba(99,102,241,.5);
+  box-shadow:0 0 0 3px rgba(99,102,241,.08)}
+.speed-btn:disabled{opacity:.35;cursor:not-allowed}
+.no-action{font-size:12px;color:var(--text-faint)}
+
+/* ── modal ── */
+.modal-bg{position:fixed;inset:0;background:rgba(5,6,10,.7);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  z-index:200;display:none;align-items:center;justify-content:center}
+.modal-bg.show{display:flex;animation:fadein .2s}
+.modal{
+  background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01)),
+             rgba(15,18,30,.95);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border:1px solid var(--glass-border-h);
+  border-radius:16px;padding:28px;width:460px;
+  box-shadow:0 40px 80px rgba(0,0,0,.6),
+             0 0 0 1px rgba(255,255,255,.04) inset}
+.modal h3{color:var(--text);margin-bottom:12px;font-size:17px;font-weight:600;
+  letter-spacing:-.02em}
+.modal p{color:var(--text-dim);font-size:13px;line-height:1.65;
+  margin-bottom:24px;white-space:pre-wrap}
+.modal-btns{display:flex;gap:10px;justify-content:flex-end}
+.mbtn{padding:9px 20px;border-radius:9px;cursor:pointer;font-size:12px;
+  font-weight:700;border:1px solid;font-family:inherit;letter-spacing:.5px;
+  text-transform:uppercase;transition:all .15s}
+.mcancel{background:rgba(255,255,255,.03);border-color:var(--glass-border);
+  color:var(--text-dim)}
+.mcancel:hover{background:rgba(255,255,255,.06);color:var(--text)}
+.mconfirm{background:linear-gradient(180deg,rgba(244,63,94,.2),rgba(244,63,94,.1));
+  border-color:rgba(244,63,94,.4);color:var(--bad-bright);
+  box-shadow:0 4px 14px rgba(244,63,94,.2)}
+.mconfirm:hover{background:linear-gradient(180deg,rgba(244,63,94,.3),rgba(244,63,94,.2));
+  border-color:var(--bad);box-shadow:0 6px 20px rgba(244,63,94,.3)}
+
+/* ── toast ── */
+.toast{position:fixed;bottom:28px;right:28px;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)),
+             rgba(15,18,30,.95);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(16,185,129,.4);
+  color:var(--ok-bright);padding:14px 22px;border-radius:12px;font-size:13px;
+  font-weight:500;z-index:300;display:none;
+  box-shadow:0 16px 40px rgba(0,0,0,.5),0 0 24px rgba(16,185,129,.15);
+  animation:slideup .3s cubic-bezier(.16,1,.3,1)}
+.toast.err{border-color:rgba(244,63,94,.4);color:var(--bad-bright);
+  box-shadow:0 16px 40px rgba(0,0,0,.5),0 0 24px rgba(244,63,94,.15)}
+
+/* ── footer ── */
+.ft{padding:18px var(--gutter) 28px;text-align:right;font-size:11px;
+  color:var(--text-faint);letter-spacing:.5px;font-weight:500}
+
+/* ── animations ── */
+@keyframes glow{
+  0%,100%{box-shadow:0 0 0 3px rgba(16,185,129,.15),0 0 14px var(--ok-glow)}
+  50%   {box-shadow:0 0 0 4px rgba(16,185,129,.25),0 0 20px var(--ok-glow)}
+}
+@keyframes glow2{
+  0%,100%{box-shadow:0 0 0 3px rgba(245,158,11,.15),0 0 12px var(--warn-glow)}
+  50%   {box-shadow:0 0 0 4px rgba(245,158,11,.25),0 0 16px var(--warn-glow)}
+}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes slideup{from{opacity:0;transform:translateY(16px)}
+  to{opacity:1;transform:translateY(0)}}
+
+/* ── scrollbar ── */
+::-webkit-scrollbar{height:10px;width:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08);border-radius:5px;
+  border:2px solid var(--bg);background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.15);
+  border:2px solid var(--bg);background-clip:padding-box}
+
+/* ── compact-screen tweaks ── */
+@media (max-width:900px){
+  :root{--gutter:16px}
+  .top{height:60px}
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .card-val{font-size:34px}
+  .toolbar{top:60px}
+}
+
+/* ── ultra-wide monitors ── grow card grid columns instead of
+   stretching 4 huge cards across the entire width. */
+@media (min-width:1800px){
+  .cards{grid-template-columns:repeat(4,minmax(280px,1fr))}
+}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+
+<div class="top">
+  <div class="brand">
+    <div class="brand-icon" aria-label="VPN monitor logo">
+      <!-- Server-rack mark: three rack units stacked, each with a
+           status LED on the left and an activity bar on the right.
+           Reads as "network appliance / infrastructure". -->
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+           xmlns="http://www.w3.org/2000/svg">
+        <!-- rack unit 1 -->
+        <rect x="3.5" y="4.5" width="17" height="4.5" rx="1"
+              fill="none" stroke="#e5edf5" stroke-width="1.4"/>
+        <circle cx="6.5" cy="6.75" r="0.9" fill="#22d3ee"/>
+        <line x1="9.5" y1="6.75" x2="17.5" y2="6.75"
+              stroke="#e5edf5" stroke-width="1" stroke-linecap="round" opacity=".55"/>
+
+        <!-- rack unit 2 -->
+        <rect x="3.5" y="9.75" width="17" height="4.5" rx="1"
+              fill="none" stroke="#e5edf5" stroke-width="1.4"/>
+        <circle cx="6.5" cy="12" r="0.9" fill="#22d3ee"/>
+        <line x1="9.5" y1="12" x2="14.5" y2="12"
+              stroke="#e5edf5" stroke-width="1" stroke-linecap="round" opacity=".55"/>
+
+        <!-- rack unit 3 -->
+        <rect x="3.5" y="15" width="17" height="4.5" rx="1"
+              fill="none" stroke="#e5edf5" stroke-width="1.4"/>
+        <circle cx="6.5" cy="17.25" r="0.9" fill="#22d3ee"/>
+        <line x1="9.5" y1="17.25" x2="17.5" y2="17.25"
+              stroke="#e5edf5" stroke-width="1" stroke-linecap="round" opacity=".55"/>
+      </svg>
+    </div>
+    <div>
+      <div>VPN Control Center</div>
+      <div class="brand-sub">Real-time Client Monitoring System</div>
+    </div>
+  </div>
+  <div class="top-right">
+    <span class="upd-lbl" id="upd-lbl">—</span>
+    <button class="ring-btn" onclick="go()" title="Refresh now">
+      <svg width="36" height="36" viewBox="0 0 36 36">
+        <defs>
+          <linearGradient id="ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%"   stop-color="#6366f1"/>
+            <stop offset="50%"  stop-color="#a855f7"/>
+            <stop offset="100%" stop-color="#06b6d4"/>
+          </linearGradient>
+        </defs>
+        <circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="2.5"/>
+        <circle cx="18" cy="18" r="14" fill="none" stroke="url(#ring-grad)" stroke-width="2.5"
+          id="ring" stroke-dasharray="87.96" stroke-dashoffset="0" stroke-linecap="round"/>
+      </svg>
+      <div class="ring-n" id="cd">30</div>
+    </button>
+    <button class="rbtn" onclick="go()">↻ Refresh</button>
+  </div>
+</div>
+
+<div class="cards">
+  <div class="card c1"><div class="card-label">Online</div><div class="card-val" id="c1">—</div><div class="card-sub">Agent heartbeat within 60 s</div></div>
+  <div class="card c2"><div class="card-label">Ghost sessions</div><div class="card-val" id="c2">—</div><div class="card-sub">OpenVPN connected · no heartbeat</div></div>
+  <div class="card c3"><div class="card-label">Total agents</div><div class="card-val" id="c3">—</div><div class="card-sub">Reporting to dashboard</div></div>
+  <div class="card c4"><div class="card-label">Offline</div><div class="card-val" id="c4">—</div><div class="card-sub">Heartbeat expired</div></div>
+</div>
+
+<div class="ghost-bar" id="ghost-bar">
+  ⚠ &nbsp;<strong id="ghost-n">0</strong>&nbsp;ghost session(s) — OpenVPN shows connected but no agent heartbeat.
+  <span style="color:#7090b0;font-size:11px">Disconnect each one individually using the button on its row.</span>
+</div>
+
+<div class="toolbar">
+  <div class="sw">
+    <span class="si">⌕</span>
+    <input id="q" type="text" placeholder="Search username, hostname, VPN IP…" oninput="flt()"/>
+  </div>
+  <div class="frow">
+    <button class="fb on"  onclick="sf('all',this)">All</button>
+    <button class="fb"     onclick="sf('online',this)">Online</button>
+    <button class="fb"     onclick="sf('ghost',this)">Ghost</button>
+    <button class="fb"     onclick="sf('offline',this)">Offline</button>
+  </div>
+  <span class="smeta" id="sm"></span>
+  <!-- developer credit on the right side of the toolbar (red-circled area) -->
+  <div style="margin-left:auto;font-size:12px;color:var(--text-mute);
+              white-space:nowrap;font-weight:500">
+    Developed by
+    <a href="#" onclick="openContact();return false;"
+       style="color:var(--primary-bright);text-decoration:none;font-weight:600"
+       onmouseover="this.style.textDecoration='underline'"
+       onmouseout="this.style.textDecoration='none'">NetSecShyam</a>
+  </div>
+</div>
+
+<div class="tw">
+<table>
+  <thead><tr>
+    <th width="18"></th>
+    <th>User</th>
+    <th>VPN IP</th>
+    <th>Status</th>
+    <th>Ping</th>
+    <th>DL Speed</th>
+    <th>Traffic</th>
+    <th>Online since</th>
+    <th>Last seen</th>
+    <th>Action</th>
+  </tr></thead>
+  <tbody id="tb">
+    <tr><td colspan="10" class="emp">Loading — waiting for data from /agent/status…</td></tr>
+  </tbody>
+</table>
+</div>
+
+
+<div class="ft" id="ft">VPN Control Center · v2.8</div>
+
+<!-- confirm modal -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h3 id="m-title">Disconnect user</h3>
+    <p id="m-body">Confirm disconnect?</p>
+    <div class="modal-btns">
+      <button class="mbtn mcancel" onclick="closeM()">Cancel</button>
+      <button class="mbtn mconfirm" onclick="doDisc()">Disconnect</button>
+    </div>
+  </div>
+</div>
+
+<!-- toast -->
+<div class="toast" id="toast"></div>
+
+<!-- contact modal -->
+<div id="contact-modal" onclick="if(event.target===this)closeContact()"
+  style="position:fixed;inset:0;background:rgba(5,6,10,.75);backdrop-filter:blur(8px);
+         z-index:300;display:none;align-items:center;justify-content:center">
+  <div style="background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01)),
+              rgba(15,18,30,.95);backdrop-filter:blur(24px);border:1px solid var(--glass-border-h);
+              border-radius:16px;padding:30px;width:400px;max-width:90vw;text-align:center;
+              box-shadow:0 40px 80px rgba(0,0,0,.6)">
+    <div style="width:56px;height:56px;margin:0 auto 14px;
+                background:linear-gradient(135deg,#6366f1,#a855f7,#06b6d4);
+                border-radius:14px;display:flex;align-items:center;justify-content:center;
+                font-size:26px;box-shadow:0 6px 20px rgba(99,102,241,.45)">⚡</div>
+    <div style="font-size:20px;font-weight:700;color:var(--text);margin-bottom:4px">NetSecShyam</div>
+    <div style="font-size:12px;color:var(--text-mute);margin-bottom:22px;line-height:1.6">
+      Network Security &amp; Infrastructure Engineer<br>
+      Developer — Enterprise OpenVPN Control Center
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:22px;text-align:left">
+      <a href="mailto:shyamkumarjob2188@gmail.com"
+         style="display:flex;align-items:center;gap:12px;padding:11px 14px;
+                background:rgba(255,255,255,.04);border:1px solid var(--glass-border);
+                border-radius:8px;color:var(--text);text-decoration:none;font-size:13px">
+        <span>📧</span><span>shyamkumarjob2188@gmail.com</span>
+      </a>
+      <a href="https://linkedin.com/in/shyam-kumar-0a6b482a3" target="_blank" rel="noopener"
+         style="display:flex;align-items:center;gap:12px;padding:11px 14px;
+                background:rgba(255,255,255,.04);border:1px solid var(--glass-border);
+                border-radius:8px;color:var(--text);text-decoration:none;font-size:13px">
+        <span>💼</span><span>linkedin.com/in/shyam-kumar-0a6b482a3</span>
+      </a>
+      <a href="https://github.com/NetSecShyam" target="_blank" rel="noopener"
+         style="display:flex;align-items:center;gap:12px;padding:11px 14px;
+                background:rgba(255,255,255,.04);border:1px solid var(--glass-border);
+                border-radius:8px;color:var(--text);text-decoration:none;font-size:13px">
+        <span>🐙</span><span>github.com/NetSecShyam</span>
+      </a>
+    </div>
+    <button onclick="closeContact()"
+      style="width:100%;padding:10px;border-radius:9px;cursor:pointer;font-size:12px;
+             font-weight:700;letter-spacing:.5px;text-transform:uppercase;font-family:inherit;
+             background:rgba(255,255,255,.04);border:1px solid var(--glass-border);
+             color:var(--text-dim);transition:all .15s">Close</button>
+  </div>
+</div>
+
+<script>
+var API = '/agent/status';
+var N = 30;
+var t = N;
+var F = 'all';
+var PU = null;
+
+function fb(b) {
+  b = Number(b)||0;
+  if(b>=1048576) return (b/1048576).toFixed(1)+' MB/s';
+  if(b>=1024)    return Math.round(b/1024)+' KB/s';
+  return b+' B/s';
+}
+function fkbps(k) {
+  k = Number(k)||0;
+  if(k>=1024) return (k/1024).toFixed(1)+' Mbps';
+  return k+' Kbps';
+}
+function fAge(s) {
+  s = Number(s)||0;
+  if(s < 60)   return s+'s ago';
+  if(s < 3600) return Math.floor(s/60)+'m ago';
+  return Math.floor(s/3600)+'h '+Math.floor((s%3600)/60)+'m ago';
+}
+function esc(s) {
+  return String(s||'—').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function sbar(v, max, col) {
+  var p = Math.min(100, Math.round(v/max*100));
+  return '<div class="sb"><div class="sf" style="width:'+p+'%;background:'+col+'"></div></div>';
+}
+function toast(msg, isErr) {
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className   = 'toast' + (isErr?' err':'');
+  el.style.display = 'block';
+  setTimeout(function(){ el.style.display='none'; }, 3500);
+}
+
+function render(data) {
+  var clients = data.clients||[];
+  var on=0, gh=0, off=0;
+  clients.forEach(function(c){
+    if(c.status==='online') on++;
+    else if(c.status==='ghost') gh++;
+    else off++;
+  });
+  document.getElementById('c1').textContent = on;
+  document.getElementById('c2').textContent = gh;
+  document.getElementById('c3').textContent = data.total||0;
+  document.getElementById('c4').textContent = off;
+
+  var gb = document.getElementById('ghost-bar');
+  if(gh > 0) {
+    gb.classList.add('show');
+    document.getElementById('ghost-n').textContent = gh;
+  } else {
+    gb.classList.remove('show');
+  }
+
+  document.getElementById('upd-lbl').textContent = data.lastUpdated||'';
+  document.getElementById('ft').textContent =
+    'VPN Control Center · v2.8 — ' + on + ' online, ' + gh + ' ghost, ' + off + ' offline';
+
+  if(!clients.length) {
+    document.getElementById('tb').innerHTML =
+      '<tr><td colspan="10" class="emp">No agents reporting yet.<br>'+
+      'Deploy vpn-agent.sh on client machines via:<br>'+
+      '<code style="color:#60a5fa">wget -qO /tmp/agent.sh http://SERVER:8080/vpn-agent.sh && sudo bash /tmp/agent.sh</code></td></tr>';
+    return;
+  }
+
+  var html = '';
+  clients.forEach(function(c) {
+    var st   = c.status;
+    var dotC = st==='online'?'dot-on':st==='ghost'?'dot-ghost':'dot-off';
+    var badg = st==='online'
+      ? '<span class="bon">● Online</span>'
+      : st==='ghost'
+      ? '<span class="bghost">⚠ Ghost</span>'
+      : '<span class="boff">○ Offline</span>';
+
+    var pingC = '#4a6080';
+    if(c.ping_ms > 0 && c.ping_ms < 50)  pingC = '#34d399';
+    else if(c.ping_ms < 150)              pingC = '#fbbf24';
+    else if(c.ping_ms >= 150)             pingC = '#f87171';
+    var pingTxt = c.ping_ms > 0
+      ? '<span style="color:'+pingC+'">'+c.ping_ms+'ms</span>'
+      : '<span style="color:#2a3a50">—</span>';
+
+    // Disconnect available for online + ghost
+    var discCell = (st==='online'||st==='ghost')
+      ? '<button class="disc-btn" onclick="confirmDisc(\''+esc(c.username)+'\',\''+st+'\')">Disconnect</button>'
+      : '<span class="no-action">—</span>';
+
+    // "Online since" — only meaningful for currently online clients
+    var sinceCell;
+    if(st==='online' && c.online_since) {
+      sinceCell = '<span class="since-on">'+esc(c.online_since)+'</span>'
+                + '<div class="dl-stale">'+fAge(c.online_age_sec)+'</div>';
+    } else {
+      sinceCell = '<span class="no-action">—</span>';
+    }
+
+    // "Last seen" — when the agent last sent a heartbeat
+    var lastCell;
+    if(st==='online') {
+      lastCell = '<span class="since-on">'+fAge(c.age_sec)+'</span>';
+    } else if(c.last_seen && c.last_seen !== 'never' && c.last_seen !== 'no agent') {
+      var cls = st==='ghost' ? 'since-ghost' : 'since-off';
+      lastCell = '<span class="'+cls+'">'+esc(c.last_seen)+'</span>'
+               + '<div class="dl-stale">'+fAge(c.age_sec)+'</div>';
+    } else {
+      lastCell = '<span style="color:#f59e0b;font-size:11px">'+esc(c.last_seen||'—')+'</span>';
+    }
+
+    // DL Speed cell — show on-demand result + tested-at age, plus a
+    // small "Test Speed" button to request a fresh test. Only enabled
+    // for online clients (agent has to be reachable to run the test).
+    var dlBtn = (st==='online')
+      ? '<button class="speed-btn" onclick="testSpeed(\''+esc(c.username)+'\')" title="Run a fresh speed test">↻ test</button>'
+      : '';
+    var dlVal = (c.dl_speed_kbps > 0)
+      ? '<span style="font-size:11px;color:#60a5fa">'+fkbps(c.dl_speed_kbps)+'</span>'
+        + sbar(c.dl_speed_kbps,100000,'#3b82f6')
+      : '<span class="no-action">—</span>';
+    var dlAge = (c.dl_speed_kbps > 0 && c.dl_speed_age_sec)
+      ? '<div class="dl-stale">tested '+fAge(c.dl_speed_age_sec)+'</div>'
+      : '';
+
+    // User + hostname stacked together in one cell (hostname truncated with ellipsis)
+    var userCell = '<div class="user-stack" title="'+esc(c.hostname||'')+'">'
+                 + '<div class="user-name">'+esc(c.username)+'</div>'
+                 + (c.hostname ? '<div class="user-host">'+esc(c.hostname)+'</div>' : '')
+                 + '</div>';
+
+    // RX + TX collapsed into one Traffic cell
+    var trafficCell = '<div class="traffic-stack">'
+                    + '<span class="traffic-rx">'+fb(c.rx_rate_bps)+'</span>'
+                    + '<span class="traffic-tx">'+fb(c.tx_rate_bps)+'</span>'
+                    + '</div>';
+
+    html += '<tr data-u="'+esc(c.username)+'" data-h="'+esc(c.hostname)+'" data-v="'+esc(c.vpn_ip)+'" data-s="'+st+'">';
+    html += '<td><span class="'+dotC+'"></span></td>';
+    html += '<td>'+userCell+'</td>';
+    html += '<td class="ip-cell">'+esc(c.vpn_ip||'—')+'</td>';
+    html += '<td>'+badg+'</td>';
+    html += '<td>'+pingTxt+'</td>';
+    html += '<td>'+dlVal+dlBtn+dlAge+'</td>';
+    html += '<td>'+trafficCell+'</td>';
+    html += '<td style="font-size:11px">'+sinceCell+'</td>';
+    html += '<td style="font-size:11px">'+lastCell+'</td>';
+    html += '<td>'+discCell+'</td>';
+    html += '</tr>';
+  });
+  document.getElementById('tb').innerHTML = html;
+  flt();
+}
+
+function flt() {
+  var q  = (document.getElementById('q').value||'').toLowerCase().trim();
+  var rows = document.querySelectorAll('#tb tr[data-u]');
+  var shown = 0;
+  rows.forEach(function(r) {
+    var st = r.dataset.s||'';
+    var u  = (r.dataset.u||'').toLowerCase();
+    var h  = (r.dataset.h||'').toLowerCase();
+    var v  = (r.dataset.v||'').toLowerCase();
+    var fok = F==='all'||(F===st);
+    var sok = !q||u.includes(q)||h.includes(q)||v.includes(q);
+    r.style.display = (fok&&sok)?'':'none';
+    if(fok&&sok) shown++;
+  });
+  var meta = (q||F!=='all') ? 'Showing '+shown+' of '+rows.length : '';
+  document.getElementById('sm').textContent = meta;
+}
+
+function sf(f, btn) {
+  F = f;
+  // sync all filter buttons (top + bottom bar)
+  document.querySelectorAll('.fb').forEach(function(b){
+    b.classList.toggle('on',
+      b.textContent.toLowerCase().trim() === btn.textContent.toLowerCase().trim());
+  });
+  flt();
+}
+
+function confirmDisc(username, status) {
+  PU = username;
+  document.getElementById('m-title').textContent = 'Disconnect: ' + username;
+  var note = status === 'ghost'
+    ? 'This is a GHOST session — OpenVPN shows connected but client is unreachable. Disconnecting will clear the stale session from the server.\n\nThe client will auto-reconnect when it comes back online.'
+    : 'Send a disconnect signal to "' + username + '".\n\nThe client will automatically reconnect within a few seconds since it has connect-retry-max unlimited configured.';
+  document.getElementById('m-body').textContent = note;
+  document.getElementById('modal').classList.add('show');
+}
+
+function closeM() {
+  document.getElementById('modal').classList.remove('show');
+  PU = null;
+}
+
+function doDisc() {
+  if(!PU) return;
+  var u = PU;
+  closeM();
+
+  // Disable the button while waiting
+  document.querySelectorAll('.disc-btn').forEach(function(b) {
+    if(b.textContent === 'Disconnect') b.disabled = true;
+  });
+
+  fetch('/agent/disconnect/' + encodeURIComponent(u), {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: '{}'
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(d){
+    if(d.ok) {
+      toast('✔ ' + u + ' disconnected — will reconnect automatically');
+    } else {
+      toast('✘ ' + (d.message||'Disconnect failed'), true);
+    }
+    // Refresh after 3 seconds to show updated status
+    setTimeout(go, 3000);
+  })
+  .catch(function(e){
+    toast('✘ Error: ' + e.message, true);
+    setTimeout(go, 2000);
+  });
+}
+
+function testSpeed(username) {
+  fetch('/agent/speedtest/' + encodeURIComponent(username), {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: '{}'
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(d){
+    if(d.ok) {
+      toast('✔ Speed test queued for ' + username + ' — result in ~30s');
+    } else {
+      toast('✘ ' + (d.message||'Speedtest request failed'), true);
+    }
+    // Refresh twice to catch the result as it lands
+    setTimeout(go, 35000);
+    setTimeout(go, 65000);
+  })
+  .catch(function(e){
+    toast('✘ Error: ' + e.message, true);
+  });
+}
+
+function openContact() {
+  document.getElementById('contact-modal').style.display = 'flex';
+}
+function closeContact() {
+  document.getElementById('contact-modal').style.display = 'none';
+}
+
+function go() {
+  fetch(API, {signal: AbortSignal.timeout(10000)})
+  .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+  .then(function(d){ render(d); })
+  .catch(function(err){
+    document.getElementById('upd-lbl').textContent = 'Error: '+err.message;
+  });
+  t = N;
+}
+
+// Enable buttons after refresh
+function enableBtns() {
+  document.querySelectorAll('.disc-btn').forEach(function(b){ b.disabled=false; });
+}
+
+setInterval(function(){
+  t = Math.max(0, t-1);
+  document.getElementById('ring').style.strokeDashoffset = 87.96*(t/N);
+  document.getElementById('cd').textContent = t;
+  if(t===0) go();
+}, 1000);
+
+go();
+</script>
+</body>
+</html>

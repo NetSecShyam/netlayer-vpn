@@ -1,0 +1,8 @@
+# vpn-monitor-api.py and vpn-agent-api.py use only the Python 3 standard library.
+# No `pip install` step is required. Listed here for explicitness.
+#
+# Standard-library modules used:
+#   json, time, threading, subprocess, os, signal, sys, socket, gzip, hashlib
+#   http.server, socketserver, datetime, urllib.request
+#
+# Python 3.8+ is sufficient. Ubuntu 22.04 / 24.04 ships 3.10 / 3.12.

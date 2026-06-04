@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>VPN Live Monitor — User Manual</title>
+<style>
+@page { size: A4; margin: 18mm 18mm 22mm 18mm; }
+* { box-sizing: border-box; }
+body {
+  font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+  color: #1f2937;
+  line-height: 1.55;
+  font-size: 11pt;
+  margin: 0;
+}
+
+/* cover */
+.cover {
+  height: 235mm;
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+  background: linear-gradient(135deg, #1e293b 0%, #312e81 100%);
+  color: #f1f5f9;
+  text-align: center;
+  page-break-after: always;
+  padding: 40px;
+}
+.cover .icon {
+  width: 90px; height: 90px;
+  background: linear-gradient(135deg,#6366f1,#a855f7,#06b6d4);
+  border-radius: 18px;
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom: 28px;
+  box-shadow: 0 10px 40px rgba(99,102,241,.5);
+}
+.cover h1 { font-size: 34pt; margin: 0 0 8px; font-weight: 700; letter-spacing: -.5pt; }
+.cover .sub { font-size: 14pt; color: #cbd5e1; margin-bottom: 50px; }
+.cover .tag { font-size: 11pt; color: #94a3b8; }
+.cover .meta { margin-top: auto; font-size: 9pt; color: #64748b; }
+
+/* sections */
+h1.section {
+  font-size: 20pt;
+  color: #1e293b;
+  margin: 0 0 6pt;
+  padding-bottom: 8pt;
+  border-bottom: 2pt solid #6366f1;
+  page-break-before: always;
+}
+h1.section:first-of-type { page-break-before: avoid; }
+h2 {
+  font-size: 13.5pt;
+  color: #312e81;
+  margin: 18pt 0 6pt;
+}
+h3 { font-size: 11.5pt; color: #1e293b; margin: 12pt 0 4pt; }
+p  { margin: 4pt 0 8pt; }
+ul, ol { margin: 4pt 0 8pt 18pt; padding: 0; }
+li { margin-bottom: 3pt; }
+strong { color: #1e293b; }
+code, .mono {
+  font-family: 'Consolas', 'Monaco', monospace;
+  background: #f1f5f9;
+  padding: 1pt 5pt;
+  border-radius: 3pt;
+  font-size: 9.5pt;
+  color: #312e81;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 6pt 0 12pt;
+  font-size: 10pt;
+  page-break-inside: avoid;
+}
+th {
+  background: #1e293b;
+  color: #f1f5f9;
+  padding: 6pt 8pt;
+  text-align: left;
+  font-weight: 600;
+  font-size: 9.5pt;
+  text-transform: uppercase;
+  letter-spacing: .3pt;
+}
+td {
+  padding: 6pt 8pt;
+  border-bottom: 0.5pt solid #e2e8f0;
+  vertical-align: top;
+}
+tr:nth-child(even) td { background: #f8fafc; }
+
+.note, .tip, .warn {
+  padding: 10pt 14pt;
+  border-radius: 5pt;
+  margin: 8pt 0;
+  font-size: 10pt;
+  page-break-inside: avoid;
+}
+.note { background: #eff6ff; border-left: 3pt solid #3b82f6; color: #1e3a8a; }
+.tip  { background: #ecfdf5; border-left: 3pt solid #10b981; color: #064e3b; }
+.warn { background: #fef3c7; border-left: 3pt solid #f59e0b; color: #78350f; }
+
+.card-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 12pt;
+  margin: 8pt 0 12pt;
+  padding: 10pt 14pt;
+  border: 0.5pt solid #cbd5e1;
+  border-radius: 6pt;
+  background: #fafafa;
+  page-break-inside: avoid;
+}
+.card-box .dot {
+  width: 14pt; height: 14pt;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 3pt;
+}
+.dot.green  { background: #10b981; box-shadow: 0 0 8pt rgba(16,185,129,.5); }
+.dot.amber  { background: #f59e0b; box-shadow: 0 0 8pt rgba(245,158,11,.5); }
+.dot.blue   { background: #3b82f6; box-shadow: 0 0 8pt rgba(59,130,246,.5); }
+.dot.violet { background: #8b5cf6; box-shadow: 0 0 8pt rgba(139,92,246,.5); }
+.card-box .body { flex: 1; }
+.card-box h3 { margin: 0 0 4pt; }
+
+.layout-fig {
+  border: 1pt solid #cbd5e1;
+  border-radius: 6pt;
+  padding: 10pt;
+  background: #0b0e17;
+  color: #e6edf6;
+  font-family: 'Consolas','Monaco',monospace;
+  font-size: 8.5pt;
+  white-space: pre;
+  margin: 6pt 0 12pt;
+  line-height: 1.35;
+  page-break-inside: avoid;
+}
+
+.footer-strip {
+  position: fixed;
+  bottom: 8mm;
+  left: 18mm;
+  right: 18mm;
+  font-size: 8pt;
+  color: #94a3b8;
+  border-top: 0.5pt solid #e2e8f0;
+  padding-top: 4pt;
+  text-align: center;
+}
+
+/* TOC */
+.toc { margin: 12pt 0 20pt; }
+.toc-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 4pt 0;
+  border-bottom: 0.5pt dotted #cbd5e1;
+  font-size: 10.5pt;
+}
+.toc-row .n { color: #64748b; font-family: 'Consolas', monospace; }
+</style>
+</head>
+<body>
+
+<!-- ────────────────────────── COVER ────────────────────────── -->
+<div class="cover">
+  <div class="icon">
+    <svg width="56" height="56" viewBox="0 0 24 24" fill="none">
+      <rect x="3.5" y="4.5"  width="17" height="4.5" rx="1" stroke="#fff" stroke-width="1.4"/>
+      <circle cx="6.5" cy="6.75" r="0.9" fill="#22d3ee"/>
+      <line x1="9.5" y1="6.75" x2="17.5" y2="6.75" stroke="#fff" stroke-width="1" opacity=".55"/>
+      <rect x="3.5" y="9.75" width="17" height="4.5" rx="1" stroke="#fff" stroke-width="1.4"/>
+      <circle cx="6.5" cy="12" r="0.9" fill="#22d3ee"/>
+      <line x1="9.5" y1="12" x2="14.5" y2="12" stroke="#fff" stroke-width="1" opacity=".55"/>
+      <rect x="3.5" y="15" width="17" height="4.5" rx="1" stroke="#fff" stroke-width="1.4"/>
+      <circle cx="6.5" cy="17.25" r="0.9" fill="#22d3ee"/>
+      <line x1="9.5" y1="17.25" x2="17.5" y2="17.25" stroke="#fff" stroke-width="1" opacity=".55"/>
+    </svg>
+  </div>
+  <h1>VPN Live Monitor</h1>
+  <div class="sub">User Manual</div>
+  <div class="tag">Real-time visibility into who is connected,<br>how long they have been on, and how much they have transferred.</div>
+  <div class="meta">Version 1.0 · Enterprise OpenVPN Control Center</div>
+</div>
+
+<!-- ────────────────────────── TOC ────────────────────────── -->
+<h1 class="section">Contents</h1>
+<div class="toc">
+  <div class="toc-row"><span>1. What is the Live Monitor?</span><span class="n">3</span></div>
+  <div class="toc-row"><span>2. Accessing the dashboard</span><span class="n">3</span></div>
+  <div class="toc-row"><span>3. Layout at a glance</span><span class="n">4</span></div>
+  <div class="toc-row"><span>4. The four stat cards</span><span class="n">5</span></div>
+  <div class="toc-row"><span>5. The three tabs</span><span class="n">6</span></div>
+  <div class="toc-row"><span>6. Search and filter</span><span class="n">8</span></div>
+  <div class="toc-row"><span>7. Auto-refresh and live counters</span><span class="n">8</span></div>
+  <div class="toc-row"><span>8. Common tasks (step by step)</span><span class="n">9</span></div>
+  <div class="toc-row"><span>9. Tips and best practices</span><span class="n">10</span></div>
+  <div class="toc-row"><span>10. FAQ</span><span class="n">11</span></div>
+</div>
+
+<!-- ────────────────────────── 1 ────────────────────────── -->
+<h1 class="section">1 · What is the Live Monitor?</h1>
+
+<p>The <strong>Live Monitor</strong> is the read-only view of your VPN — a single web page that
+shows you who is connected to the office VPN <em>right now</em>, who is currently offline,
+how long each user has been on, how much data they have transferred, and the full
+history of past connect / disconnect events.</p>
+
+<p>It is a viewing tool. You can <strong>see</strong> everything but you cannot disconnect a user or
+push a command from this page — that is what the <em>Control Center</em> dashboard is for.
+The Live Monitor is safe to share with team leads or auditors who need visibility
+without administrative power.</p>
+
+<div class="tip">
+<strong>Who should use this page?</strong> Anyone who needs to answer a question like
+&quot;Is Alice connected right now?&quot;, &quot;When did Bob disconnect?&quot;, or
+&quot;Was Carol on the VPN at 4 PM yesterday?&quot;.
+</div>
+
+<!-- ────────────────────────── 2 ────────────────────────── -->
+<h1 class="section">2 · Accessing the dashboard</h1>
+
+<h2>2.1 — URL</h2>
+<p>Open this address in any modern browser (Chrome, Edge, Firefox, Safari):</p>
+<p><code>http://YOUR-VPN-SERVER-IP/vpn-dashboard.html</code></p>
+<p>If your server has a domain name, use that instead. The page works the same way
+either over the public IP or, if you are connected to the VPN yourself, over
+the private IP <code>172.16.0.1</code>.</p>
+
+<h2>2.2 — Login</h2>
+<p>The browser will prompt you for a username and password the first time you open
+the page in a session:</p>
+<ul>
+  <li>Enter the <strong>dashboard credentials</strong> your administrator gave you (these are <em>not</em> your VPN username/password — they are a separate set used only for opening the dashboard).</li>
+  <li>The browser remembers them until you close it, so you only have to type them once per session.</li>
+</ul>
+
+<div class="warn">
+<strong>If the login popup keeps reappearing</strong> or you see &quot;401 Unauthorized&quot;, ask your
+admin to verify your dashboard account. Your VPN credentials will not work here — they are different from the dashboard credentials.
+</div>
+
+<h2>2.3 — Browser compatibility</h2>
+<p>The page is pure HTML and JavaScript with no plugins. Any browser from the last
+five years will display it correctly. The recommended browser is Chrome or Edge
+on a desktop; the page works on phones / tablets but is most useful on a wide
+screen because of the table layout.</p>
+
+<!-- ────────────────────────── 3 ────────────────────────── -->
+<h1 class="section">3 · Layout at a glance</h1>
+
+<p>The page is organized into five horizontal regions, top to bottom:</p>
+
+<div class="layout-fig">┌──────────────────────────────────────────────────────────────────────────┐
+│ ●  VPN Live Monitor                  ● OpenVPN: running   [ countdown ↺ ]│  ← TOP BAR
+├──────────────────────────────────────────────────────────────────────────┤
+│ ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐                   │
+│ │ Connected│  │  Offline │  │  Session │  │  Server  │                   │  ← STAT CARDS
+│ │   now    │  │   users  │  │  records │  │          │                   │
+│ │    25    │  │    44    │  │   1,328  │  │  running │                   │
+│ └──────────┘  └──────────┘  └──────────┘  └──────────┘                   │
+├──────────────────────────────────────────────────────────────────────────┤
+│ [ All users ] [ Active sessions ] [ Disconnect history ]                 │  ← TABS
+├──────────────────────────────────────────────────────────────────────────┤
+│ 🔍 Search…              [All] [Online] [Offline]                         │  ← TOOLBAR
+├──────────────────────────────────────────────────────────────────────────┤
+│                                                                          │
+│  USER       VPN IP        REAL IP        STATUS    CONNECTED   …         │  ← TABLE
+│  ● alice    172.16.0.4    49.205.x.y    ● 2h 15m   May 22 09:01          │
+│  ● bob      172.16.0.7    103.87.x.y    ● 47m 22s  May 22 10:29          │
+│  ○ carol    172.16.0.12   —             ○ Offline  yesterday             │
+│  …                                                                       │
+├──────────────────────────────────────────────────────────────────────────┤
+│                                          Last refresh: 14:32:08          │  ← FOOTER
+└──────────────────────────────────────────────────────────────────────────┘</div>
+
+<p>Each region serves a specific purpose:</p>
+
+<table>
+<tr><th>Region</th><th>What it does</th></tr>
+<tr><td><strong>Top bar</strong></td><td>Page title, OpenVPN service health, countdown ring to next auto-refresh, manual refresh button.</td></tr>
+<tr><td><strong>Stat cards</strong></td><td>At-a-glance counters — the first thing to scan when you open the page.</td></tr>
+<tr><td><strong>Tabs</strong></td><td>Switch between the three views: All Users, Active Sessions, Disconnect History.</td></tr>
+<tr><td><strong>Toolbar</strong></td><td>Search box and Online/Offline filter buttons. Visible only on the All Users tab.</td></tr>
+<tr><td><strong>Table</strong></td><td>The actual data. Each row is one user (or one session, depending on the tab).</td></tr>
+<tr><td><strong>Footer</strong></td><td>Timestamp of the most recent data refresh.</td></tr>
+</table>
+
+<!-- ────────────────────────── 4 ────────────────────────── -->
+<h1 class="section">4 · The four stat cards</h1>
+
+<p>Across the top of the page, four cards summarize the entire VPN at a glance.
+These update every 30 seconds along with the rest of the page.</p>
+
+<div class="card-box">
+  <div class="dot green"></div>
+  <div class="body">
+    <h3>Connected now</h3>
+    <p>How many users are actively connected to the VPN at this moment. The small
+    line underneath (&quot;of N registered&quot;) tells you the total user base for
+    comparison — so &quot;25 of 228 registered&quot; means 25 of your 228 created
+    accounts are online right now.</p>
+  </div>
+</div>
+
+<div class="card-box">
+  <div class="dot violet"></div>
+  <div class="body">
+    <h3>Offline users</h3>
+    <p>How many users have an account but are not connected at the moment. This
+    includes everyone whose VPN tunnel has dropped or who has not signed in
+    yet today.</p>
+  </div>
+</div>
+
+<div class="card-box">
+  <div class="dot amber"></div>
+  <div class="body">
+    <h3>Session records</h3>
+    <p>The total number of session entries in the history log — every connect or
+    disconnect event ever recorded. Useful as an audit-trail indicator. The
+    number grows over time as users come and go.</p>
+  </div>
+</div>
+
+<div class="card-box">
+  <div class="dot blue"></div>
+  <div class="body">
+    <h3>Server</h3>
+    <p>Shows the OpenVPN service status. A healthy server reads <strong>running</strong>;
+    anything else (<em>stopped</em>, <em>error</em>) means the VPN itself is down and you should
+    alert your administrator immediately. No users will be able to connect while
+    this is not <em>running</em>.</p>
+  </div>
+</div>
+
+<!-- ────────────────────────── 5 ────────────────────────── -->
+<h1 class="section">5 · The three tabs</h1>
+
+<p>Use the tabs to switch what the table below shows. The toolbar (search + filter)
+is only relevant on the <strong>All users</strong> tab.</p>
+
+<h2>5.1 — All users</h2>
+<p>The default view. Lists <strong>every registered user</strong> — connected and disconnected —
+in alphabetical order with online users floated to the top.</p>
+
+<table>
+<tr><th>Column</th><th>What it shows</th></tr>
+<tr><td>● / ○</td><td>Green pulsing dot = online. Grey dot = offline.</td></tr>
+<tr><td>User</td><td>VPN username (same one used to log in to the tunnel).</td></tr>
+<tr><td>VPN IP</td><td>Their VPN-network address (172.16.x.x). Shown for online users; the &quot;last known&quot; address shown for offline users.</td></tr>
+<tr><td>Real IP</td><td>The public IP the user is connecting from. Useful for identifying their location or office.</td></tr>
+<tr><td>Status</td><td>If online: how long the current session has been going (live counter). If offline: simply &quot;Offline&quot;.</td></tr>
+<tr><td>Connected at</td><td>If online: the time the current session started. If offline: the time of the last successful connection.</td></tr>
+<tr><td>Disconnected at</td><td>For offline users: when they last disconnected. Blank for online users.</td></tr>
+</table>
+
+<p><strong>Best for:</strong> &quot;Is this person online right now? When did they last connect?&quot;</p>
+
+<h2>5.2 — Active sessions</h2>
+<p>A focused list of only the users who are <strong>currently connected</strong>. Same data as
+the All users tab but with extra detail useful for live monitoring.</p>
+
+<table>
+<tr><th>Column</th><th>What it shows</th></tr>
+<tr><td>User</td><td>Username.</td></tr>
+<tr><td>Real IP</td><td>Public IP they connected from.</td></tr>
+<tr><td>VPN IP</td><td>Their assigned VPN address.</td></tr>
+<tr><td>Connected at</td><td>Timestamp of when the current session started.</td></tr>
+<tr><td>Duration</td><td>Live ticking counter showing how long the user has been on.</td></tr>
+<tr><td>RX / TX</td><td>Bytes received (RX) and sent (TX) so far in this session.</td></tr>
+</table>
+
+<p><strong>Best for:</strong> A live operations view. Open this tab on a side monitor during
+business hours to see the connected fleet in real time.</p>
+
+<h2>5.3 — Disconnect history</h2>
+<p>A scrollable log of every <strong>completed session</strong> — every time a user connected
+and later disconnected. Sorted with the most recent disconnect first.</p>
+
+<table>
+<tr><th>Column</th><th>What it shows</th></tr>
+<tr><td>User</td><td>Username who owned the session.</td></tr>
+<tr><td>Real IP</td><td>Public IP they connected from.</td></tr>
+<tr><td>VPN IP</td><td>VPN address that was assigned.</td></tr>
+<tr><td>Connected at</td><td>When the session started.</td></tr>
+<tr><td>Disconnected at</td><td>When the session ended.</td></tr>
+<tr><td>Duration</td><td>How long the whole session lasted.</td></tr>
+<tr><td>RX / TX</td><td>Total bytes transferred during the session.</td></tr>
+</table>
+
+<p><strong>Best for:</strong> Audit questions — &quot;Was this user on at 4 PM yesterday?&quot;,
+&quot;How long was Bob connected last Tuesday?&quot;, &quot;How much data did Alice
+transfer in her last session?&quot;</p>
+
+<!-- ────────────────────────── 6 ────────────────────────── -->
+<h1 class="section">6 · Search and filter</h1>
+
+<h2>6.1 — Search box</h2>
+<p>On the <strong>All users</strong> tab, the search box (top left of the toolbar) filters the
+list as you type. It searches three fields at once:</p>
+
+<ul>
+  <li><strong>Username</strong> — type a name, even partial. <code>ali</code> matches <code>alice</code>, <code>alibaba</code>, etc.</li>
+  <li><strong>VPN IP</strong> — type any portion. <code>172.16.0.</code> matches all users on the first subnet block.</li>
+  <li><strong>Real IP</strong> — useful when you have an attack alert with an external IP and want to know which user is sitting on it.</li>
+</ul>
+
+<p>Clear the search by emptying the box or pressing <code>Escape</code> while focused.</p>
+
+<h2>6.2 — Online / Offline filter</h2>
+<p>The three buttons next to the search box restrict the list to a subset:</p>
+
+<ul>
+  <li><strong>All</strong> — show every registered user (default).</li>
+  <li><strong>Online</strong> — show only users connected right now. Same data as the Active sessions tab but in the All-users column layout.</li>
+  <li><strong>Offline</strong> — show only users who are currently disconnected. Useful for tracking who has not signed in today.</li>
+</ul>
+
+<p>Search and filter combine — type <code>alice</code> with the Online filter active and you
+get only currently-online users whose name starts with &quot;ali&quot;.</p>
+
+<!-- ────────────────────────── 7 ────────────────────────── -->
+<h1 class="section">7 · Auto-refresh and live counters</h1>
+
+<p>The page reloads its data automatically every <strong>30 seconds</strong>. The countdown ring
+in the top right of the page visualizes the seconds remaining — when the ring
+fills back up, fresh data has arrived.</p>
+
+<ul>
+  <li><strong>Click the ring or the &quot;↺ Refresh&quot; button</strong> any time to force an immediate refresh — the countdown then restarts from 30.</li>
+  <li>The <strong>session duration counters</strong> for connected users tick every second between data refreshes. So even though the underlying data updates every 30 seconds, you always see an accurate-to-the-second duration.</li>
+  <li>The footer at the bottom shows the timestamp of the most recent data refresh — handy if you suspect the page might have stopped updating.</li>
+</ul>
+
+<div class="note">
+The page is <strong>read-only</strong>. Refreshing or leaving the page never affects active
+VPN connections.
+</div>
+
+<!-- ────────────────────────── 8 ────────────────────────── -->
+<h1 class="section">8 · Common tasks (step by step)</h1>
+
+<h2>Task 1 · Check whether a specific user is online</h2>
+<ol>
+  <li>Open the page; you land on the <strong>All users</strong> tab by default.</li>
+  <li>Type the username in the search box.</li>
+  <li>The list filters to just that user. A green pulsing dot means online; grey means offline.</li>
+  <li>For online users, the <strong>Status</strong> column shows the live session duration.</li>
+</ol>
+
+<h2>Task 2 · Find out who is connected right now</h2>
+<ol>
+  <li>Click the <strong>Active sessions</strong> tab.</li>
+  <li>The table shows every currently-connected user with their VPN IP, real IP, duration, and traffic counter.</li>
+  <li>Leave the tab open — it auto-refreshes every 30 seconds and durations tick live.</li>
+</ol>
+
+<h2>Task 3 · Find when a user last disconnected</h2>
+<ol>
+  <li>Click <strong>Disconnect history</strong>.</li>
+  <li>Sessions are sorted with the most recent first. Scan or use Ctrl+F in the browser to find the user.</li>
+  <li>The <strong>Disconnected at</strong> column shows the timestamp the session ended.</li>
+</ol>
+
+<h2>Task 4 · Identify an unfamiliar real IP</h2>
+<ol>
+  <li>On the <strong>All users</strong> tab, paste the IP into the search box.</li>
+  <li>Any user who connected from that IP shows up. The username column tells you who it is.</li>
+  <li>For a fuller audit, switch to <strong>Disconnect history</strong> and use the browser's Find (Ctrl+F) — past sessions from the same IP will be visible.</li>
+</ol>
+
+<h2>Task 5 · Verify the VPN service is healthy</h2>
+<ol>
+  <li>Look at the <strong>Server</strong> card on the top row. Reads <em>running</em> → all good.</li>
+  <li>If it reads anything else, contact your VPN administrator. Users will not be able to connect while the service is down.</li>
+</ol>
+
+<h2>Task 6 · Confirm data is up to date</h2>
+<ol>
+  <li>Watch the countdown ring in the top right — it should be counting down second by second.</li>
+  <li>Look at the &quot;Last refresh&quot; line in the footer. The timestamp should advance every 30 seconds.</li>
+  <li>If neither is changing, the page has lost its connection to the server. Reload the page in your browser (F5 or Ctrl+R).</li>
+</ol>
+
+<!-- ────────────────────────── 9 ────────────────────────── -->
+<h1 class="section">9 · Tips and best practices</h1>
+
+<ul>
+  <li><strong>Bookmark the URL.</strong> The page is meant to be left open in a tab during work hours — bookmark it so you can return in one click.</li>
+  <li><strong>Pin the tab.</strong> In Chrome / Edge, right-click the tab → Pin. That keeps the tab small and prevents accidental close.</li>
+  <li><strong>Use a side monitor.</strong> The Active sessions view works well as a wall display in an office.</li>
+  <li><strong>Search before you scroll.</strong> With hundreds of users, the search box is faster than scrolling.</li>
+  <li><strong>Combine search + filter.</strong> Need to find all currently-offline users from a specific city? Filter Offline, then search by part of the real IP.</li>
+  <li><strong>The page never disconnects anyone.</strong> Leaving it open or refreshing it has no impact on the VPN — it is a viewer, not a controller.</li>
+  <li><strong>Use the Control Center for actions.</strong> If you need to actually disconnect a user, run a speed test, or do anything beyond viewing, switch to <code>/vpn-control.html</code> instead.</li>
+</ul>
+
+<!-- ────────────────────────── 10 ────────────────────────── -->
+<h1 class="section">10 · Frequently asked questions</h1>
+
+<h3>Why does a user show as &quot;Offline&quot; when they say they are connected?</h3>
+<p>Three possible reasons:</p>
+<ul>
+  <li>Their session dropped within the last 30 seconds — refresh again, they should appear.</li>
+  <li>They are connected to a different VPN (personal VPN, ZeroTier, etc.) — only this OpenVPN system shows up here.</li>
+  <li>Their OpenVPN client is in a stuck state. Ask them to disconnect and reconnect.</li>
+</ul>
+
+<h3>The session duration looks frozen.</h3>
+<p>The page may have lost its connection to the server. Click the refresh button. If
+the timestamp in the footer still does not advance, reload the whole page in your
+browser.</p>
+
+<h3>I see a user with a strange real IP I do not recognize.</h3>
+<p>Real IPs change frequently for mobile / home users. A new IP is normal — usually
+means they reconnected from a different network. If you are concerned about a
+security incident, click <strong>Disconnect history</strong> and look at the same user's past
+sessions for context.</p>
+
+<h3>Can I export this data?</h3>
+<p>Not from the page directly. The underlying log files are on the server at
+<code>/var/log/vpn-sessions.log</code> and can be exported by an administrator.</p>
+
+<h3>The stat card numbers do not add up.</h3>
+<p><strong>Connected now</strong> and <strong>Offline users</strong> should equal your total registered users.
+If they do not, the difference is usually accounts in transition (just connected or
+just disconnected within the refresh window). Wait 30 seconds and refresh.</p>
+
+<h3>Who do I contact for dashboard access?</h3>
+<p>Your VPN administrator manages dashboard accounts separately from VPN accounts.
+Email them with the dashboard URL and ask for an account.</p>
+
+<h3>Is my dashboard login the same as my VPN login?</h3>
+<p>No — they are two separate sets of credentials. The dashboard login is for opening
+this web page; the VPN login is for connecting your computer to the tunnel.</p>
+
+<div class="footer-strip">
+VPN Live Monitor User Manual · Enterprise OpenVPN Control Center · Version 1.0
+</div>
+
+</body>
+</html>

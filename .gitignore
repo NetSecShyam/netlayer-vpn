@@ -1,0 +1,53 @@
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+.venv/
+venv/
+
+# Backups
+*.bak
+*.bak.*
+*.orig
+
+# Logs and runtime data
+*.log
+state.json
+/tmp/
+
+# Secrets / keys / certs — never commit
+*.key
+*.crt
+*.pem
+*.csr
+*.p12
+*.pfx
+users.db
+auth.txt
+*.htpasswd
+ta.key
+dh.pem
+
+# Local .ovpn profiles (contain embedded certs)
+*.ovpn
+
+# Snapshot output
+vpn-snapshot-*.txt
+
+# Documentation build artifacts
+docs/_build/

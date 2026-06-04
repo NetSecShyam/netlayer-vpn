@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>VPN Monitor</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080c10;color:#c9d8e8;font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;font-size:13px}
+.top{background:#0c1118;border-bottom:1px solid #1a2535;padding:0 24px;height:50px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:15px;font-weight:600;color:#e2eaf5;display:flex;align-items:center;gap:10px}
+.brand-dot{width:8px;height:8px;border-radius:50%;background:#3b82f6;box-shadow:0 0 8px #3b82f688}
+.top-right{display:flex;align-items:center;gap:12px}
+.svc{display:flex;align-items:center;gap:6px;font-size:11px;color:#64748b;background:#0f1620;border:1px solid #1e2d40;border-radius:20px;padding:4px 12px}
+.svc-dot{width:6px;height:6px;border-radius:50%;background:#334155}
+.ring-btn{position:relative;width:32px;height:32px;cursor:pointer;background:none;border:none}
+.ring-btn svg{transform:rotate(-90deg)}
+.ring-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:9px;color:#64748b}
+.btn{background:#0f1620;border:1px solid #1e2d40;color:#7dd3fc;padding:5px 12px;border-radius:7px;cursor:pointer;font-size:12px}
+.btn:hover{background:#162030}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;padding:16px 24px}
+.card{background:#0c1118;border:1px solid #1a2535;border-radius:10px;padding:14px 16px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.c1::before{background:linear-gradient(90deg,#3b82f6,#60a5fa)}
+.c2::before{background:linear-gradient(90deg,#f43f5e,#fb7185)}
+.c3::before{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+.c4::before{background:linear-gradient(90deg,#10b981,#34d399)}
+.card-label{font-size:10px;color:#4a6070;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.card-val{font-size:26px;font-weight:700;line-height:1}
+.c1 .card-val{color:#60a5fa}.c2 .card-val{color:#fb7185}.c3 .card-val{color:#fbbf24}.c4 .card-val{color:#34d399}
+.card-sub{font-size:11px;color:#3a5060;margin-top:3px}
+.tabs{display:flex;padding:0 24px;border-bottom:1px solid #1a2535;background:#0c1118}
+.tab{padding:9px 18px;font-size:12px;cursor:pointer;background:none;border:none;color:#4a6070;border-bottom:2px solid transparent;margin-bottom:-1px;font-weight:500}
+.tab.on{color:#60a5fa;border-bottom-color:#3b82f6}
+.tab:hover:not(.on){color:#7dd3fc}
+.srow{padding:10px 24px;background:#0c1118;border-bottom:1px solid #1a2535;display:flex;align-items:center;gap:10px}
+.sw{position:relative;flex:1;max-width:380px}
+.sw input{width:100%;background:#080c10;border:1px solid #1a2535;border-radius:7px;color:#c9d8e8;padding:7px 10px 7px 28px;font-size:12px;outline:none}
+.sw input:focus{border-color:#3b82f644}
+.sw input::placeholder{color:#2a4050}
+.si{position:absolute;left:8px;top:50%;transform:translateY(-50%);color:#2a4050;font-size:14px;pointer-events:none}
+.fbtns{display:flex;gap:6px}
+.fbtn{background:#080c10;border:1px solid #1a2535;color:#64748b;padding:5px 12px;border-radius:20px;cursor:pointer;font-size:11px}
+.fbtn.on{color:#60a5fa;border-color:#3b82f644;background:#0f1828}
+.smeta{font-size:11px;color:#3a5060}
+.tw{padding:0 24px 24px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:700px}
+thead{background:#0c1118}
+th{padding:9px 12px;text-align:left;font-size:10px;font-weight:600;color:#3a5060;letter-spacing:.5px;text-transform:uppercase;border-bottom:1px solid #1a2535}
+td{padding:11px 12px;border-bottom:1px solid #111820;font-size:12px;vertical-align:middle}
+tr:hover td{background:#0c1520}
+.emp{text-align:center;padding:40px;color:#3a5060;font-size:13px}
+.live{width:8px;height:8px;border-radius:50%;background:#10b981;display:inline-block;box-shadow:0 0 6px #10b98188;animation:pulse 2s ease-in-out infinite}
+.dead{width:8px;height:8px;border-radius:50%;background:#334155;display:inline-block}
+.bon{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:500;background:#0a2018;color:#34d399;border:1px solid #10b98133}
+.boff{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:500;background:#0f1620;color:#64748b;border:1px solid #1e2d40}
+.det-row td{padding:0;background:#0a1018}
+.det-box{padding:12px 20px 12px 56px;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.di{display:flex;flex-direction:column;gap:2px}
+.dil{font-size:10px;color:#3a5060;text-transform:uppercase;letter-spacing:.4px}
+.div2{font-size:12px;color:#7dd3fc;font-family:'Courier New',monospace}
+.div2.w{color:#c9d8e8;font-family:'Segoe UI',sans-serif}
+.div2.r{color:#fb7185;font-family:'Segoe UI',sans-serif}
+.chev{font-size:11px;cursor:pointer;padding:4px 8px;background:none;border:none;color:#4a6070;transition:transform .2s}
+.chev.open{transform:rotate(180deg)}
+.mo{font-family:'Courier New',monospace;font-size:11px}
+.un{font-weight:600;color:#e2eaf5}
+.ft{padding:4px 24px 14px;text-align:right;font-size:11px;color:#2a3a50}
+@keyframes pulse{0%,100%{box-shadow:0 0 6px #10b98188}50%{box-shadow:0 0 12px #10b981cc}}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="brand">
+    <span class="brand-dot"></span>VPN Live Monitor
+  </div>
+  <div class="top-right">
+    <div class="svc">
+      <span class="svc-dot" id="sdot"></span>
+      <span id="slbl">checking…</span>
+    </div>
+    <button class="ring-btn" onclick="go()" title="Refresh">
+      <svg width="32" height="32" viewBox="0 0 32 32">
+        <circle cx="16" cy="16" r="11" fill="none" stroke="#1e2d40" stroke-width="2.5"/>
+        <circle cx="16" cy="16" r="11" fill="none" stroke="#3b82f6" stroke-width="2.5"
+          id="ring" stroke-dasharray="69.1" stroke-dashoffset="0" stroke-linecap="round"/>
+      </svg>
+      <div class="ring-num" id="cd">30</div>
+    </button>
+    <button class="btn" onclick="go()">↺ Refresh</button>
+  </div>
+</div>
+
+<div class="cards">
+  <div class="card c1"><div class="card-label">Connected now</div><div class="card-val" id="s1">—</div><div class="card-sub" id="s1b">of ? registered</div></div>
+  <div class="card c2"><div class="card-label">Offline users</div><div class="card-val" id="s2">—</div><div class="card-sub">not connected</div></div>
+  <div class="card c3"><div class="card-label">Session records</div><div class="card-val" id="s3">—</div><div class="card-sub">history entries</div></div>
+  <div class="card c4"><div class="card-label">Server</div><div class="card-val" id="s4" style="font-size:14px;padding-top:5px">—</div><div class="card-sub">openvpn@server</div></div>
+</div>
+
+<div class="tabs">
+  <button class="tab on" onclick="tab('u',this)">All users</button>
+  <button class="tab"    onclick="tab('a',this)">Active sessions</button>
+  <button class="tab"    onclick="tab('h',this)">Disconnect history</button>
+</div>
+
+<div class="srow" id="srow">
+  <div class="sw">
+    <span class="si">⌕</span>
+    <input id="q" type="text" placeholder="Search username, VPN IP, real IP…" oninput="filter2()"/>
+  </div>
+  <div class="fbtns">
+    <button class="fbtn on" onclick="flt('all',this)">All</button>
+    <button class="fbtn"    onclick="flt('on',this)">Online</button>
+    <button class="fbtn"    onclick="flt('off',this)">Offline</button>
+  </div>
+  <div class="smeta" id="sm"></div>
+  <!-- developer credit on right side of toolbar -->
+  <div style="margin-left:auto;font-size:11px;color:#4a6070;
+              white-space:nowrap;font-weight:500">
+    Developed by
+    <a href="#" onclick="openContact();return false;"
+       style="color:#7dd3fc;text-decoration:none;font-weight:600"
+       onmouseover="this.style.textDecoration='underline'"
+       onmouseout="this.style.textDecoration='none'">NetSecShyam</a>
+  </div>
+</div>
+
+<div id="pu"><div class="tw"><table>
+  <thead><tr><th width="20"></th><th>User</th><th>VPN IP</th><th>Real IP</th><th>Status</th><th>Connected at</th><th>Disconnected at</th><th width="30"></th></tr></thead>
+  <tbody id="tbu"><tr><td colspan="8" class="emp">Loading…</td></tr></tbody>
+</table></div></div>
+
+<div id="pa" style="display:none"><div class="tw"><table>
+  <thead><tr><th width="20"></th><th>User</th><th>Real IP</th><th>VPN IP</th><th>Connected at</th><th>Duration</th><th>RX / TX</th></tr></thead>
+  <tbody id="tba"><tr><td colspan="7" class="emp">No active connections</td></tr></tbody>
+</table></div></div>
+
+<div id="ph" style="display:none"><div class="tw"><table>
+  <thead><tr><th width="20"></th><th>User</th><th>Real IP</th><th>VPN IP</th><th>Connected at</th><th>Disconnected at</th><th>Duration</th><th>RX / TX</th></tr></thead>
+  <tbody id="tbh"><tr><td colspan="8" class="emp">No history yet</td></tr></tbody>
+</table></div></div>
+
+
+<div class="ft" id="ft">Last refresh: —</div>
+
+<!-- contact modal -->
+<div id="contact-modal" onclick="if(event.target===this)closeContact()"
+  style="position:fixed;inset:0;background:rgba(5,8,14,.8);backdrop-filter:blur(6px);
+         z-index:300;display:none;align-items:center;justify-content:center">
+  <div style="background:#0d1520;border:1px solid #1e3050;border-radius:14px;
+              padding:28px;width:400px;max-width:90vw;text-align:center;
+              box-shadow:0 30px 60px rgba(0,0,0,.5)">
+    <div style="width:50px;height:50px;margin:0 auto 12px;background:#1e2d40;
+                border-radius:12px;display:flex;align-items:center;justify-content:center;
+                font-size:24px">⚡</div>
+    <div style="font-size:18px;font-weight:700;color:#e8f0ff;margin-bottom:4px">NetSecShyam</div>
+    <div style="font-size:12px;color:#6080a0;margin-bottom:20px;line-height:1.6">
+      Network Security &amp; Infrastructure Engineer<br>
+      Developer — Enterprise OpenVPN Control Center
+    </div>
+    <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:20px;text-align:left">
+      <a href="mailto:shyamkumarjob2188@gmail.com"
+         style="display:flex;align-items:center;gap:10px;padding:10px 12px;
+                background:#0a1018;border:1px solid #1a2535;border-radius:8px;
+                color:#c9d8e8;text-decoration:none;font-size:12px">
+        <span>📧</span><span>shyamkumarjob2188@gmail.com</span>
+      </a>
+      <a href="https://linkedin.com/in/shyam-kumar-0a6b482a3" target="_blank" rel="noopener"
+         style="display:flex;align-items:center;gap:10px;padding:10px 12px;
+                background:#0a1018;border:1px solid #1a2535;border-radius:8px;
+                color:#c9d8e8;text-decoration:none;font-size:12px">
+        <span>💼</span><span>linkedin.com/in/shyam-kumar-0a6b482a3</span>
+      </a>
+      <a href="https://github.com/NetSecShyam" target="_blank" rel="noopener"
+         style="display:flex;align-items:center;gap:10px;padding:10px 12px;
+                background:#0a1018;border:1px solid #1a2535;border-radius:8px;
+                color:#c9d8e8;text-decoration:none;font-size:12px">
+        <span>🐙</span><span>github.com/NetSecShyam</span>
+      </a>
+    </div>
+    <button onclick="closeContact()"
+      style="width:100%;padding:9px;border-radius:8px;cursor:pointer;font-size:12px;
+             font-weight:600;letter-spacing:.3px;font-family:inherit;
+             background:#0a0f1a;border:1px solid #1e2d40;color:#6080a0">Close</button>
+  </div>
+</div>
+
+<script>
+var API = '/api/status';
+var N   = 30;
+var t   = N;
+var F   = 'all';
+var EX  = {};
+
+function fb(b) {
+  b = Number(b)||0;
+  if(b>=1073741824) return (b/1073741824).toFixed(2)+' GB';
+  if(b>=1048576)    return (b/1048576).toFixed(1)+' MB';
+  if(b>=1024)       return Math.round(b/1024)+' KB';
+  return b+' B';
+}
+function fd(ms) {
+  ms = Number(ms)||0;
+  var s=Math.floor(ms/1000), h=Math.floor(s/3600), m=Math.floor((s%3600)/60), sc=s%60;
+  if(h>0) return h+'h '+m+'m';
+  if(m>0) return m+'m '+sc+'s';
+  return sc+'s';
+}
+function ft(v) {
+  if(!v) return '—';
+  var ts = typeof v==='number' ? v : Date.parse(String(v).replace(' ','T'));
+  if(isNaN(ts)) return String(v);
+  var d = new Date(ts);
+  return d.toLocaleDateString([],{month:'short',day:'numeric'})+' '+
+         d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+function pts(v) {
+  if(!v) return null;
+  if(typeof v==='number') return v;
+  var n=Date.parse(String(v).replace(' ','T'));
+  return isNaN(n)?null:n;
+}
+function e(s) {
+  return String(s||'—').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function di(l,v,c) {
+  return '<div class="di"><div class="dil">'+e(l)+'</div><div class="div2'+(c?' '+c:'')+'">'+(v||'—')+'</div></div>';
+}
+
+function tog(u) {
+  var d=document.getElementById('d-'+u), c=document.getElementById('c-'+u);
+  if(!d) return;
+  EX[u] = !EX[u];
+  d.style.display = EX[u]?'':'none';
+  if(c) { if(EX[u]) c.classList.add('open'); else c.classList.remove('open'); }
+}
+
+function renderU(all) {
+  var now=Date.now(), tb=document.getElementById('tbu');
+  if(!all||!all.length){ tb.innerHTML='<tr><td colspan="8" class="emp">No users found</td></tr>'; return; }
+  var s=all.slice().sort(function(a,b){ return (b.isConnected?1:0)-(a.isConnected?1:0)||a.username.localeCompare(b.username); });
+  var h='';
+  for(var i=0;i<s.length;i++) {
+    var u=s[i], on=u.isConnected;
+    var cTs=pts(u.connectedSinceTs)||pts(u.connectedSince);
+    var dTs=pts(u.lastDisconnectedAtTs)||pts(u.lastDisconnectedAt);
+    var lTs=pts(u.lastConnectedAtTs)||pts(u.lastConnectedAt);
+    var vip=e(on?(u.vpnIP||'—'):(u.lastVpnIP||'—'));
+    var rip=e(on?(u.realIP||'—'):(u.lastRealIP||'—'));
+    var uid=e(u.username);
+    h+='<tr class="urow '+(on?'ron':'roff')+'" data-u="'+uid+'" data-v="'+vip+'" data-r="'+rip+'">';
+    h+='<td><span class="'+(on?'live':'dead')+'"></span></td>';
+    h+='<td class="un">'+uid+'</td>';
+    h+='<td class="mo" style="color:#7dd3fc">'+vip+'</td>';
+    h+='<td class="mo" style="color:#94a3b8">'+rip+'</td>';
+    h+='<td>'+(on?'<span class="bon" data-c="'+(cTs||0)+'">● '+fd(cTs?now-cTs:0)+'</span>':'<span class="boff">○ Offline</span>')+'</td>';
+    h+='<td style="font-size:11px;color:#4a6070">'+(on?ft(cTs):(lTs?ft(lTs):'Never'))+'</td>';
+    h+='<td style="font-size:11px;'+(dTs?'color:#fb7185':'color:#3a5060')+'">'+(dTs?ft(dTs):'—')+'</td>';
+    h+='<td><button class="chev'+(EX[u.username]?' open':'')+'" id="c-'+uid+'" onclick="tog(\''+uid+'\')">▾</button></td>';
+    h+='</tr>';
+    h+='<tr id="d-'+uid+'" class="det-row" style="'+(EX[u.username]?'':'display:none')+'">';
+    h+='<td colspan="8"><div class="det-box">';
+    if(on) {
+      h+=di('Username',u.username,'w')+di('VPN IP',u.vpnIP)+di('Real IP',u.realIP)+
+         di('Connected',ft(cTs),'w')+di('Duration',fd(cTs?now-cTs:0),'w')+
+         di('RX',fb(u.bytesRx))+di('TX',fb(u.bytesTx))+di('Status','● Online','w');
+    } else {
+      h+=di('Username',u.username,'w')+di('Last VPN IP',u.lastVpnIP||'Never connected')+
+         di('Last Real IP',u.lastRealIP)+di('Last connected',lTs?ft(lTs):'Never','w')+
+         di('Disconnected',dTs?ft(dTs):'—','r')+di('Last session',u.lastSessionDuration?fd(u.lastSessionDuration):'—')+
+         di('Status','○ Offline');
+    }
+    h+='</div></td></tr>';
+  }
+  tb.innerHTML=h;
+  filter2();
+}
+
+function renderA(rows) {
+  var now=Date.now(), tb=document.getElementById('tba');
+  if(!rows||!rows.length){ tb.innerHTML='<tr><td colspan="7" class="emp">No active connections right now</td></tr>'; return; }
+  var h='';
+  for(var i=0;i<rows.length;i++) {
+    var u=rows[i], ts=pts(u.connectedSinceTs)||pts(u.connectedSince);
+    h+='<tr><td><span class="live"></span></td><td class="un">'+e(u.username)+'</td>'+
+       '<td class="mo" style="color:#94a3b8">'+e(u.realIP||'—')+'</td>'+
+       '<td class="mo" style="color:#7dd3fc">'+e(u.vpnIP||'—')+'</td>'+
+       '<td style="font-size:11px;color:#4a6070">'+ft(ts)+'</td>'+
+       '<td><span class="bon">'+fd(ts?now-ts:0)+'</span></td>'+
+       '<td class="mo" style="color:#4a6070">↓'+fb(u.bytesRx)+' ↑'+fb(u.bytesTx)+'</td></tr>';
+  }
+  tb.innerHTML=h;
+}
+
+function renderH(rows) {
+  var tb=document.getElementById('tbh');
+  if(!rows||!rows.length){ tb.innerHTML='<tr><td colspan="8" class="emp">No history yet</td></tr>'; return; }
+  var h='';
+  for(var i=0;i<rows.length;i++) {
+    var u=rows[i];
+    var cTs=pts(u.connectedSinceTs)||pts(u.connectedSince);
+    var dTs=pts(u.disconnectedAt)||pts(u.disconnectedAtFmt);
+    var dur=Number(u.sessionDuration)||(cTs&&dTs?dTs-cTs:0);
+    h+='<tr><td><span class="dead"></span></td><td class="un">'+e(u.username)+'</td>'+
+       '<td class="mo" style="color:#94a3b8">'+e(u.realIP||'—')+'</td>'+
+       '<td class="mo" style="color:#7dd3fc">'+e(u.vpnIP||'—')+'</td>'+
+       '<td style="font-size:11px;color:#4a6070">'+ft(cTs)+'</td>'+
+       '<td style="font-size:11px;color:#fb7185">'+ft(dTs)+'</td>'+
+       '<td><span class="boff">'+fd(dur)+'</span></td>'+
+       '<td class="mo" style="color:#4a6070">↓'+fb(u.bytesRx)+' ↑'+fb(u.bytesTx)+'</td></tr>';
+  }
+  tb.innerHTML=h;
+}
+
+function paint(d) {
+  var active=d.active||[], hist=d.history||[], all=d.allUsers||[];
+  var on=0, off=0;
+  for(var i=0;i<all.length;i++) { if(all[i].isConnected) on++; else off++; }
+  document.getElementById('s1').textContent=on;
+  document.getElementById('s1b').textContent='of '+(d.totalRegistered||'?')+' registered';
+  document.getElementById('s2').textContent=off;
+  document.getElementById('s3').textContent=hist.length;
+  var sv=d.serverStatus||'unknown';
+  var el=document.getElementById('s4'); el.textContent=sv;
+  el.style.color=sv==='running'?'#34d399':'#fb7185';
+  document.getElementById('sdot').style.background=sv==='running'?'#10b981':'#6b7280';
+  document.getElementById('sdot').style.boxShadow=sv==='running'?'0 0 6px #10b98188':'none';
+  document.getElementById('slbl').textContent='OpenVPN: '+sv;
+  document.getElementById('ft').textContent='Last refresh: '+(d.lastUpdated||new Date().toLocaleTimeString());
+
+  renderU(all); renderA(active); renderH(hist);
+}
+
+function openContact() {
+  document.getElementById('contact-modal').style.display = 'flex';
+}
+function closeContact() {
+  document.getElementById('contact-modal').style.display = 'none';
+}
+
+function go() {
+  fetch(API, {signal:AbortSignal.timeout(10000), headers:{'Accept':'application/json'}})
+  .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+  .then(function(d){ paint(d); })
+  .catch(function(err){ document.getElementById('ft').textContent='Error: '+err.message; });
+  t=N;
+}
+
+function tab(name, btn) {
+  document.getElementById('pu').style.display=name==='u'?'':'none';
+  document.getElementById('pa').style.display=name==='a'?'':'none';
+  document.getElementById('ph').style.display=name==='h'?'':'none';
+  document.getElementById('srow').style.display=name==='u'?'':'none';
+  var tabs=document.querySelectorAll('.tab');
+  for(var i=0;i<tabs.length;i++) tabs[i].classList.remove('on');
+  btn.classList.add('on');
+}
+
+function flt(f, btn) {
+  F=f;
+  // update ALL filter buttons (top + bottom bar)
+  var bs=document.querySelectorAll('.fbtn');
+  for(var i=0;i<bs.length;i++) bs[i].classList.remove('on');
+  // mark the clicked one and its twin in the other bar
+  document.querySelectorAll('.fbtn').forEach(function(b){
+    if(b.textContent.toLowerCase().trim()===btn.textContent.toLowerCase().trim())
+      b.classList.add('on');
+  });
+  filter2();
+}
+
+function filter2() {
+  var q=(document.getElementById('q').value||'').toLowerCase().trim();
+  var rows=document.querySelectorAll('.urow');
+  var shown=0;
+  for(var i=0;i<rows.length;i++) {
+    var row=rows[i];
+    var on=row.classList.contains('ron');
+    var u=(row.dataset.u||'').toLowerCase();
+    var v=(row.dataset.v||'').toLowerCase();
+    var r=(row.dataset.r||'').toLowerCase();
+    var fok=F==='all'||(F==='on'&&on)||(F==='off'&&!on);
+    var sok=!q||u.includes(q)||v.includes(q)||r.includes(q);
+    var show=fok&&sok;
+    row.style.display=show?'':'none';
+    var det=document.getElementById('d-'+row.dataset.u);
+    if(det) det.style.display=(show&&EX[row.dataset.u])?'':'none';
+    if(show) shown++;
+  }
+  var meta=(q||F!=='all')?('Showing '+shown+' of '+rows.length+' users'):'';
+  document.getElementById('sm').textContent=meta;
+}
+
+setInterval(function() {
+  t=Math.max(0,t-1);
+  document.getElementById('ring').style.strokeDashoffset=69.1*(t/N);
+  document.getElementById('cd').textContent=t;
+  if(t===0) go();
+  var now=Date.now();
+  var bs=document.querySelectorAll('.bon[data-c]');
+  for(var i=0;i<bs.length;i++) {
+    var c=Number(bs[i].dataset.c);
+    if(c>0) bs[i].textContent='● '+fd(now-c);
+  }
+},1000);
+
+go();
+</script>
+</body>
+</html>
